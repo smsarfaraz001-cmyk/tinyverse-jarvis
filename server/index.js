@@ -24,7 +24,13 @@ app.post('/api/chat', async (req,res) => {
     const input = [{ role:'system', content:systemPrompt }, ...messages.slice(-24).map(m => ({ role:m.role === 'assistant' ? 'assistant' : 'user', content:String(m.content || '').slice(0,12000) }))];
     const upstream = await fetch(`${API}/responses`, { method:'POST', headers:{ Authorization:`Bearer ${key()}`, 'Content-Type':'application/json' }, body:JSON.stringify({ model:process.env.XAI_TEXT_MODEL || 'grok-4.7', input }) });
     const data = await upstream.json();
-    if (!upstream.ok) return res.status(upstream.status).json({ error:data?.error?.message || data?.message || 'Grok request failed.' });
+    if (!upstream.ok) {
+  console.log('GROK ERROR:', upstream.status, JSON.stringify(data));
+  return res.status(upstream.status).json({
+    error: data?.error?.message || data?.message || 'Grok request failed.',
+    status: upstream.status
+  });
+    }
     const answer = (data.output || []).flatMap(item => item.content || []).filter(part => part.type === 'output_text' || part.type === 'text').map(part => part.text).join('\n').trim();
     res.json({ text:answer || 'I could not produce a text response. Please try again.' });
   } catch (e) { res.status(500).json({ error:e.message || 'Server error.' }); }
