@@ -18,7 +18,7 @@ app.use(cors());
 app.use(express.json({ limit: '2mb' }));
 
 const key = () => process.env.GEMINI_API_KEY;
-const model = () => process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const model = () => process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 
 const systemPrompt = `You are JARVIS, the personal assistant inside TinyVerse AI.
 Be calm, intelligent, concise and respectful.
